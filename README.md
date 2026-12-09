@@ -142,3 +142,89 @@ console.log(range(0, 11, 1)); // [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 ```
 
 💡 **Rule of thumb:** Use `Array.from({ length: N }, (_, i) => ...)` whenever you need to generate a sequence (pagination pages, star ratings, number ranges) without writing a manual `for` loop.
+
+---
+
+### 📌 Array `.reduce()` (JavaScript)
+
+**What it means:**
+`.reduce()` walks through an array one item at a time and combines everything into **a single value** (a number, object, or new array), like keeping a running total on a sticky note at a grocery checkout.
+
+- **Syntax:** `arr.reduce((accumulator, currentItem) => updatedAccumulator, initialValue)`
+- **Pro:** Handles totals, averages, grouping, and finding max/min cleanly without mutating the original array
+- **Gotcha:** Forgetting to `return` the accumulator gives `undefined` on the next step, and skipping `initialValue` can crash on empty arrays
+
+**Example:**
+```js
+// 1. Sum a cart subtotal (start accumulator at 0)
+const cartItems = [
+  { name: "Laptop Bag", price: 1500, quantity: 1 },
+  { name: "USB-C Cable", price: 350, quantity: 2 },
+  { name: "Kurta", price: 2200, quantity: 1 },
+];
+
+const subtotal = cartItems.reduce(
+  (acc, item) => acc + item.price * item.quantity,
+  0
+);
+console.log(subtotal); // 4400
+
+// 2. Find the best scorer (start accumulator at players[0])
+const players = [
+  { name: "Jamal Bhuyan", score: 88 },
+  { name: "Rakib Hossain", score: 95 },
+  { name: "Topu Barman", score: 91 },
+];
+
+const bestScorer = players.reduce(
+  (best, player) => (best.score > player.score ? best : player),
+  players[0]
+);
+console.log(bestScorer); // { name: "Rakib Hossain", score: 95 }
+```
+
+💡 **Rule of thumb:** Use `.reduce()` whenever you want to shrink an **array of many items** down into **one final result**, and always pass an `initialValue`.
+
+---
+
+### 📌 Lookup Table with `.reduce()` & Big O (JavaScript)
+
+**What it means:**
+Converts an array of objects into an object indexed by unique ID, like adding labeled tabs to a notebook so you can jump straight to `"p-103"` instead of flipping through every page.
+
+- **Pro:** Turns repeated slow searches into instant lookups
+- **Gotcha:** Keys must be **unique** (duplicate IDs overwrite earlier items), and `for...in` loops over the **keys** (`"p-101"`), not the full objects
+
+**Big O Comparison:**
+- `postsArray.find(...)` -> **`O(n)` per search** (checks items one by one; 10,000 items = up to 10,000 steps every time)
+- Building `lookupTable` -> **`O(n)` once** (1 pass to index) + **`O(n)` space** (extra memory for the object)
+- `lookupTable["p-103"]` -> **`O(1)` per search** (instant 1-step jump, whether you have 10 or 1,000,000 items)
+
+**Example:**
+```js
+const postsArray = [
+  { id: "p-101", title: "Intro to SQL", author: "Alex" },
+  { id: "p-102", title: "Data Structures in JS", author: "Beth" },
+  { id: "p-103", title: "Understanding Reduce", author: "Chris" },
+];
+
+// Build lookup table: O(n) one-time cost
+const lookupTable = postsArray.reduce((table, post) => {
+  table[post.id] = post;
+  return table;
+}, {});
+
+// Slow way: O(n) every time
+// const post = postsArray.find((p) => p.id === "p-103");
+
+// Fast way: O(1) instant direct access
+const post = lookupTable["p-103"];
+console.log(post.title); // "Understanding Reduce"
+
+// Loop through keys and values
+for (const id in lookupTable) {
+  console.log(id, lookupTable[id].title);
+}
+```
+
+💡 **Rule of thumb:** Searching once? `.find()` (`O(n)`) is fine. Searching many times or matching two lists? Build a lookup table (`O(n)` once, then `O(1)` forever).
