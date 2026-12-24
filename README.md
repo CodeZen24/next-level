@@ -647,4 +647,5 @@ class Queue {
 }
 ```
 
+
 💡 **Rule of thumb:** In real-world systems or interviews, always implement a Queue with a **Linked List** (not `.shift()`) so `dequeue()` stays `O(1)` even at massive scale.
